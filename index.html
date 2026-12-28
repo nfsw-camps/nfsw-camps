@@ -51,8 +51,27 @@ var LINKS = {
   hi: [],
   ne: []
 };
+
+/* THE TEST. The right answers are NOT here: they are in Supabase (table refresher_key).
+   If you change the order or number of questions, change that table too. */
+var QUIZ = {
+  en: [
+    ["You left the building because of the alarm. When can you go back inside?", ["When the noise stops", "After the emergency team says ALL CLEAR", "After 10 minutes"], "Alarm and ALL CLEAR"],
+    ["There is a gas alarm. You are inside a building. What do you do?", ["Open the windows", "Go out to the muster point", "Stay inside, switch off the AC, close and seal doors and windows"], "Gas alarm"],
+    ["Which number do you call in an emergency?", ["SOC: 441 87999", "Mess hall", "Barber shop"], "Emergency number"],
+    ["You lost your meal card. What do you do?", ["Use my friend's card", "Contact Reception immediately", "Enter without a card"], "Lost meal card"],
+    ["You want to use an electrical appliance in your room. What do you do first?", ["Use it immediately", "Take it to Reception for PAT testing", "Hide it in my locker"], "Electrical appliances"],
+    ["What happens if you fight in the camp?", ["Nothing", "I get a different room", "I am sent out of the camp"], "Fighting"],
+    ["If you have a maintenance issue in the building, what will you do?", ["Scan the QR code in the building, report to Reception, or call Welfare on 800 6377", "Try to repair it myself", "Tell nobody"], "Maintenance issue"],
+    ["Can you store food or use unauthorised furniture in your room?", ["Yes, if my roommate agrees", "No, both are not allowed", "Yes, but only at night"], "Food and furniture in the room"],
+    ["Where can you smoke?", ["In my room, near the window", "In the corridor or toilet", "Only in the designated smoking area"], "Smoking"]
+  ],
+  hi: [], ne: []
+};
+var COMPANIES = ["ACCIONA","ACTS","AEX","BUTEC","CCC","DRAIEH CONTRACTING WLL","ELSEWEDY CABLES","EMSA","GAC","GULF EXCHANGE","HBK","MEGARME","QCON","SHAQAB","T.EN","TEYSEER SECURITY"];
 /* ==================== end of settings ==================== */
 </script>
+<script src="config.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -109,6 +128,20 @@ svg{width:1.4em;height:1.4em;vertical-align:-.35em;fill:currentColor}
 .note{background:#fff7d6;border:3px solid #ffb000;border-radius:14px;padding:14px;font-size:21px;font-weight:bold;margin:14px 0;text-align:center}
 .alt{background:#fff;color:#0070EF;border:2px solid #0070EF;font-size:18px;min-height:54px;padding-top:14px}
 .adm{background:#fff;border:3px dashed #C20E1A;border-radius:14px;padding:22px;text-align:center;font-size:18px}
+#quiz{font-size:20px}
+#quiz h2{font-size:25px;line-height:1.25;margin:10px 0 16px;color:#0b3a75}
+#quiz label{display:block;font-weight:bold;margin:14px 0 6px}
+#quiz input,#quiz select{display:block;width:100%;min-height:60px;font:inherit;font-size:21px;padding:10px 12px;border:3px solid #9bb8d8;border-radius:12px;background:#fff;color:#1d2b3a}
+#quiz input:focus,#quiz select:focus{border-color:#0070EF;outline:none}
+#quiz .err{color:#C20E1A;font-weight:bold;min-height:28px;margin:10px 0}
+.ch{display:flex;align-items:center;width:100%;min-height:76px;text-align:left;background:#fff;border:3px solid #9bb8d8;color:#1d2b3a;padding:12px;margin:0 0 12px;font-size:20px;line-height:1.25}
+.ch i{flex:none;font-style:normal;width:42px;height:42px;line-height:42px;border-radius:50%;background:#e4f1ff;color:#0070EF;text-align:center;margin-right:12px}
+.ch.on{border-color:#0070EF;background:#dcecff}.ch.on i{background:#0070EF;color:#fff}
+.nav{display:flex}.nav .big{margin:6px 0}.nav .bk{flex:0 0 34%;margin-right:10px;background:#fff;color:#0070EF;border:2px solid #0070EF}
+.big[disabled]{opacity:.4}
+.res{background:#fff;border-radius:16px;padding:22px 14px;text-align:center;border:6px solid #138a3d;margin:6px 0 16px}.res.no{border-color:#C20E1A}
+.res b{display:block;font-size:34px;color:#138a3d}.res.no b{color:#C20E1A}.res span{display:block;font-size:52px;font-weight:bold;margin:6px 0}
+.res ul{text-align:left;margin:8px 0 0;padding-left:26px}
 </style>
 </head>
 <body>
@@ -185,7 +218,10 @@ function open(l){if(!SETTINGS[l].video){$('msg').lang=l;$('msg').innerHTML=SOONM
  $('vt').innerHTML=t.vt;$('tt').innerHTML=t.tt;$('go').innerHTML=I.play+' '+t.go;$('info').innerHTML=t.info.replace('{m}',s.min).replace('{s}',s.mb);$('noskip').innerHTML=t.ns;
  $('bk').innerHTML=I.back+t.bk;$('rs').innerHTML=I.redo+t.rs;$('test').innerHTML=I.pen+' '+t.test;$('alt').innerHTML=t.alt;
  var n=document.querySelectorAll('.n1');for(i=0;i<n.length;i++)n[i].innerHTML=t.end;
- started=false;reset();v.src=s.video;show($('cover'),true);ui();screen(2)}
+ started=false;reset();v.src=s.video;find(l,s.video);show($('cover'),true);ui();screen(2)}
+/* if the video is not where SETTINGS says, look in the other usual places */
+function find(l,u){if(!window.fetch)return;var n=u.split('/').pop(),c=[u,n,'videos/'+n,'Videos/'+n,'video/'+n,'videos/videos/'+n],i=0;
+ (function next(){if(i>=c.length)return;var x=c[i++];fetch(x,{method:'HEAD'}).then(function(r){if(!r.ok)return next();if(x!==u){SETTINGS[l].video=x;if(L===l&&!started&&v.getAttribute('src')){v.src=x;$('go').innerHTML=I.play+' '+T[l].go}}},function(){})})()}
 function ui(){var t=T[L],p=v.paused;$('pp').innerHTML=(p?I.play:I.pause)+(p?t.play:t.pause);$('pp').disabled=$('bk').disabled=$('rs').disabled=!started||cur>=0;if(started&&cur<0&&ended)$('pp').disabled=true}
 function play(){var p=v.play();if(p&&p['catch'])p['catch'](function(){ui()})}
 
@@ -228,10 +264,45 @@ v.addEventListener('click',function(){if(started&&cur<0&&!ended)$('pp').onclick(
 
 function link(l){var f=String(SETTINGS[l].form||''),m=f.match(/src\s*=\s*["']\s*([^"']+)/i),u=(m?m[1]:f).replace(/&amp;/g,'&').replace(/\s+/g,'');
  if(!/^https:\/\//i.test(u))return '';if(m===null&&/ResponsePage|forms\.[a-z.]+\/[er]\//i.test(u)&&!/embed=true/i.test(u))u+=(u.indexOf('?')<0?'?':'&')+'embed=true';return u}
-$('test').onclick=function(){v.pause();var u=link(L),b=$('box');b.innerHTML='';
+/* backup: the Microsoft Form, used when Supabase is not set up or does not answer */
+function backup(){var u=link(L),b=$('box');b.innerHTML='';note(T[L].end);
  if(u){var f=document.createElement('iframe');f.id='frame';f.title='Test';f.setAttribute('allowfullscreen','');f.src=u;b.appendChild(f);$('alt').href=u.replace(/[?&]embed=true/i,'');show($('alt'),true)}
- else{b.innerHTML='<div class="adm"><b>Test form not added yet</b><br>Camp admin: open index.html and paste the Microsoft Forms code for this language in SETTINGS.</div>';show($('alt'),false)}
- screen(3)};
+ else{b.innerHTML='<div class="adm"><b>The test is not available now.</b><br>Please try again later or tell Reception.</div>';note('');show($('alt'),false)}}
+function note(t){var n=document.querySelector('.n1');n.innerHTML=t;show(n,!!t)}
+function rpc(f,d,ms,ok,bad){var x=new XMLHttpRequest(),fin=0;function no(m){if(!fin){fin=1;bad(m)}}
+ try{x.open('POST',DB.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+f);x.timeout=ms;x.setRequestHeader('apikey',DB.key);x.setRequestHeader('Content-Type','application/json');
+ x.onload=function(){if(fin)return;var j=null;try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===200&&j){fin=1;ok(j)}else no(j&&j.message||'')};x.onerror=x.ontimeout=function(){no('')};x.send(JSON.stringify(d))}catch(e){no('')}}
+var P={name:'',badge:'',company:''},A=[],qi=0,fails=0,busy=0;
+function hasDb(){return typeof DB!=='undefined'&&/^https:\/\//.test(DB.url)&&!/PASTE/.test(DB.key)&&QUIZ[L].length}
+function box(h){var b=$('box');b.innerHTML='<div id="quiz">'+h+'</div>';show($('alt'),false);window.scrollTo(0,0);return b}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+$('test').onclick=function(){v.pause();screen(3);if(!hasDb())return backup();
+ box('<h2 style="text-align:center">Loading the test...</h2>');note('');var l=L;
+ rpc('refresher_ok',{},9000,function(){if(L===l&&!$('s3').className.match(/hide/))details()},function(){rpc('refresher_ok',{},9000,details,backup)})};
+function details(){var o='<option value="">Touch to choose</option>',i;for(i=0;i<COMPANIES.length;i++)o+='<option>'+esc(COMPANIES[i])+'</option>';o+='<option value="*">Other company</option>';
+ var b=box('<h2>Your details</h2><label for="f1">Full name</label><input id="f1" autocomplete="name" maxlength="80"><label for="f2">NFS badge number</label><input id="f2" autocomplete="off" autocapitalize="characters" maxlength="30"><label for="f3">Company name</label><select id="f3">'+o+'</select><div id="f4w" class="hide"><label for="f4">Write your company name</label><input id="f4" maxlength="80"></div><p class="err" id="er" role="alert"></p><button class="big green" id="nx">Next</button>');
+ note('');$('f1').value=P.name;$('f2').value=P.badge;if(P.company){$('f3').value=P.company;if($('f3').value!==P.company){$('f3').value='*';$('f4').value=P.company;show($('f4w'),true)}}
+ $('f3').onchange=function(){show($('f4w'),this.value==='*')};
+ $('nx').onclick=function(){var n=$('f1').value.trim(),g=$('f2').value.trim(),c=$('f3').value;if(c==='*')c=$('f4').value.trim();
+  if(n.length<2)return bad('Write your full name.',$('f1'));if(!g)return bad('Write your badge number.',$('f2'));if(!c)return bad('Choose your company.',$('f3'));
+  P={name:n,badge:g,company:c};A=[];qi=0;fails=0;question()};
+ function bad(m,e){$('er').innerHTML=m;e.focus()}}
+function question(){var Q=QUIZ[L],q=Q[qi],h='<div class="prog" style="margin:4px 0 12px"><i style="width:'+Math.round((qi+1)/Q.length*100)+'%"></i></div><b>Question '+(qi+1)+' of '+Q.length+'</b><h2>'+esc(q[0])+'</h2>',i;
+ for(i=0;i<q[1].length;i++)h+='<button class="ch'+(A[qi]===i?' on':'')+'" data-k="'+i+'" aria-pressed="'+(A[qi]===i)+'"><i>'+'ABC'.charAt(i)+'</i><span>'+esc(q[1][i])+'</span></button>';
+ var last=qi===Q.length-1;h+='<p class="err" id="er" role="alert"></p><div class="nav"><button class="big bk" id="bq">Back</button><button class="big'+(last?' green':'')+'" id="nx">'+(last?'Submit':'Next')+'</button></div>';
+ var b=box(h),c=b.querySelectorAll('.ch');note(last?T[L].end:'');$('nx').disabled=A[qi]===undefined;
+ for(i=0;i<c.length;i++)c[i].onclick=function(){if(busy)return;A[qi]=+this.getAttribute('data-k');for(var j=0;j<c.length;j++){c[j].className='ch'+(j===A[qi]?' on':'');c[j].setAttribute('aria-pressed',j===A[qi])}$('nx').disabled=false};
+ $('bq').onclick=function(){if(busy)return;if(qi){qi--;question()}else details()};
+ $('nx').onclick=function(){if(busy)return;if(!last){qi++;return question()}send()}}
+function send(){busy=1;$('nx').disabled=true;$('nx').innerHTML='Sending...';$('er').innerHTML='';
+ rpc('refresher_submit',{p_name:P.name,p_badge:P.badge,p_company:P.company,p_lang:L,p_answers:A},20000,function(j){busy=0;result(j)},function(m){busy=0;fails++;if(!$('nx'))return;$('nx').disabled=false;$('nx').innerHTML='Submit again';
+  $('er').innerHTML=/too many/.test(m)?'Too many attempts. Please wait one hour.':'Not sent. Check your internet and press Submit again.';if(fails===3&&!/too many/.test(m)&&link(L)){var a=document.createElement('button');a.className='big alt';a.innerHTML='Use the other test form';a.onclick=backup;$('quiz').appendChild(a)}})}
+function result(j){var h='<div class="res'+(j.passed?'':' no')+'"><b>'+(j.passed?'PASSED':'NOT PASSED')+'</b><span>'+j.score+' / '+j.total+'</span>'+(j.passed?'Well done, '+esc(P.name)+'!':'You need '+j.need+' correct answers. Please try again.');
+ if(j.wrong.length){h+='<ul><li style="list-style:none;margin-left:-22px;font-weight:bold">Learn again:</li>';for(var i=0;i<j.wrong.length;i++)h+='<li>'+esc(QUIZ[L][j.wrong[i]-1][2])+'</li>';h+='</ul>'}
+ h+='</div>'+(j.passed?'':'<button class="big green" id="ag">Try the test again</button><button class="big" id="vw">Watch the video again</button>');
+ box(h);note(j.passed?'Your result is saved. You may close this page.':'');beep(j.passed?660:220,0);if(j.passed)beep(880,.12);
+ if(!j.passed){$('ag').onclick=function(){A=[];qi=0;fails=0;question()};$('vw').onclick=function(){open(L)}}
+ else P={name:'',badge:'',company:''};}
 
 var b=document.querySelectorAll('[data-l]');for(var i=0;i<b.length;i++){var l0=b[i].getAttribute('data-l');if(!SETTINGS[l0].video){b[i].className+=' off';b[i].innerHTML+='<span class="soon">'+SOON[l0]+(l0==='en'?'':' · Coming soon')+'</span>'}b[i].onclick=function(){open(this.getAttribute('data-l'))}}
 b=document.querySelectorAll('[data-home]');for(i=0;i<b.length;i++)b[i].onclick=function(){v.pause();v.removeAttribute('src');started=false;$('box').innerHTML='';document.documentElement.lang='en';screen(1)};

@@ -218,7 +218,7 @@ function open(l){if(!SETTINGS[l].video){$('msg').lang=l;$('msg').innerHTML=SOONM
  $('vt').innerHTML=t.vt;$('tt').innerHTML=t.tt;$('go').innerHTML=I.play+' '+t.go;$('info').innerHTML=t.info.replace('{m}',s.min).replace('{s}',s.mb);$('noskip').innerHTML=t.ns;
  $('bk').innerHTML=I.back+t.bk;$('rs').innerHTML=I.redo+t.rs;$('test').innerHTML=I.pen+' '+t.test;$('alt').innerHTML=t.alt;
  var n=document.querySelectorAll('.n1');for(i=0;i<n.length;i++)n[i].innerHTML=t.end;
- started=false;reset();v.src=s.video;find(l,s.video);show($('cover'),true);ui();screen(2);if(/[?&]skip=camp126(&|$)/.test(location.search))show($('test'),true)} /* test link for the camp admin: add ?skip=camp126 to the address */
+ started=false;reset();v.src=s.video;find(l,s.video);show($('cover'),true);ui();screen(2)}
 /* if the video is not where SETTINGS says, look in the other usual places */
 function find(l,u){if(!window.fetch)return;var n=u.split('/').pop(),c=[u,n,'videos/'+n,'Videos/'+n,'video/'+n,'videos/videos/'+n],i=0;
  (function next(){if(i>=c.length)return;var x=c[i++];fetch(x,{method:'HEAD'}).then(function(r){if(!r.ok)return next();if(x!==u){SETTINGS[l].video=x;if(L===l&&!started&&v.getAttribute('src')){v.src=x;$('go').innerHTML=I.play+' '+T[l].go}}},function(){})})()}

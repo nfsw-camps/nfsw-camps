@@ -20,7 +20,7 @@
    A language with an empty video ("") shows "Coming soon".
    ===================================================================== */
 var SETTINGS = {
-  en: { video: "videos/pioneer-en.mp4", mb: 11, min: 7, form: `PASTE_ENGLISH_FORM_HERE` },
+  en: { video: "videos/pioneer-en.mp4", mb: 11, min: 7, form: `https://forms.cloud.microsoft/e/iNBtv9NxBc` },
   hi: { video: "", mb: 0, min: 0, form: `PASTE_HINDI_FORM_HERE` },
   ne: { video: "", mb: 0, min: 0, form: `PASTE_NEPALI_FORM_HERE` }
 };
